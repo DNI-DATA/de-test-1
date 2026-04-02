@@ -1,0 +1,136 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Canonical Weather Record v1.0.0",
+  "description": "Unified weather record schema. All weather adapters must normalize their provider-specific responses to this schema.",
+  "type": "object",
+  "required": [
+    "record_id",
+    "provider",
+    "ingested_at",
+    "valid_time",
+    "location",
+    "weather",
+    "forecast_horizon_hrs",
+    "data_quality_score",
+    "schema_version"
+  ],
+  "properties": {
+    "record_id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "UUID v4 — unique identifier for this record"
+    },
+    "provider": {
+      "type": "string",
+      "enum": ["open_meteo", "salient", "82ai"],
+      "description": "Data provider identifier"
+    },
+    "ingested_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO 8601 timestamp when the record was ingested by the pipeline"
+    },
+    "valid_time": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO 8601 timestamp of the forecasted data point"
+    },
+    "location": {
+      "type": "object",
+      "required": ["lat", "lon", "region_code"],
+      "properties": {
+        "lat": {
+          "type": "number",
+          "minimum": -90,
+          "maximum": 90,
+          "description": "WGS84 latitude"
+        },
+        "lon": {
+          "type": "number",
+          "minimum": -180,
+          "maximum": 180,
+          "description": "WGS84 longitude"
+        },
+        "region_code": {
+          "type": "string",
+          "description": "ISO 3166-2 region code (e.g., VN-SG, VN-HN, VN-DN)"
+        }
+      }
+    },
+    "weather": {
+      "type": "object",
+      "required": ["temperature", "wind", "precipitation"],
+      "properties": {
+        "temperature": {
+          "type": "object",
+          "required": ["value", "unit"],
+          "properties": {
+            "value": {
+              "type": ["number", "null"],
+              "description": "Temperature in Celsius"
+            },
+            "unit": { "type": "string", "enum": ["C"] }
+          }
+        },
+        "wind": {
+          "type": "object",
+          "required": ["speed_ms"],
+          "properties": {
+            "speed_ms": {
+              "type": ["number", "null"],
+              "description": "Wind speed in m/s (converted from km/h)"
+            },
+            "direction_deg": {
+              "type": ["number", "null"],
+              "description": "Wind direction in degrees (0-360)"
+            }
+          }
+        },
+        "precipitation": {
+          "type": "object",
+          "required": ["prob"],
+          "properties": {
+            "prob": {
+              "type": ["number", "null"],
+              "minimum": 0,
+              "maximum": 1,
+              "description": "Precipitation probability (0.0-1.0, converted from 0-100%)"
+            },
+            "amount_mm": {
+              "type": ["number", "null"],
+              "description": "Precipitation amount in mm"
+            }
+          }
+        },
+        "pressure_hpa": {
+          "type": ["number", "null"],
+          "description": "Surface pressure in hPa"
+        },
+        "humidity_pct": {
+          "type": ["number", "null"],
+          "description": "Relative humidity percentage (0-100)"
+        },
+        "cloud_cover_pct": {
+          "type": ["number", "null"],
+          "description": "Cloud cover percentage (0-100)"
+        }
+      }
+    },
+    "forecast_horizon_hrs": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Hours between ingested_at and valid_time"
+    },
+    "data_quality_score": {
+      "type": "number",
+      "minimum": 0.0,
+      "maximum": 1.0,
+      "description": "Composite quality score (0.0-1.0) based on 5 weighted criteria"
+    },
+    "schema_version": {
+      "type": "string",
+      "const": "1.0.0",
+      "description": "Schema version identifier"
+    }
+  }
+}

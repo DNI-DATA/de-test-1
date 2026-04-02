@@ -1,0 +1,22 @@
+version: "3.9"
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: dni_db
+    environment:
+      POSTGRES_USER: dni
+      POSTGRES_PASSWORD: dni_2026
+      POSTGRES_DB: dni_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - dni_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dni -d dni_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  dni_data:
